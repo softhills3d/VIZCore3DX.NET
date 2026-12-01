@@ -51,6 +51,7 @@ VIZCore3DX.NET 라이브러리를 활용한 Windows Forms 예제 프로젝트 �
 | 프로젝트 | 설명 | API version |
 |---|---|---|
 | **VIZCore3DX.NET.Camera.CCTV** | CCTV 카메라 위치를 설정하고 자동으로 회전시키는 예제 | 1.5.26.928 |
+| **VIZCore3DX.NET.Camera.CCTV.V2** | Camera.CCTV 의 CCTV 위치 등록·회전·화각·방향 표시를 옵저버로 구현하고, 이름·속성으로 찾은 CCTV 노드 일괄 등록과 벽에 가려져도 보이는 위치 표식을 더한 예제 (시점 종료 시 화면 자동 복원·시점 중 3인칭 미니뷰·JSON 저장/불러오기) | 1.7.26.1214 |
 | **VIZCore3DX.NET.CameraControl** | 카메라 위치, 시점, 확대 및 축소를 제어하고 FOV·투영 방식을 포함해 카메라를 백업 / 복원하는 예제 | 1.5.26.928 |
 | **VIZCore3DX.NET.CameraDataSaver** | 3D 모델의 카메라 데이터를 저장하고 로드하여 동일한 뷰를 재현하는 예제 | 1.5.26.928 |
 | **VIZCore3DX.NET.MiniView** | 선택하거나 지정한 객체를 SDK 기본 미니뷰 대화상자 또는 사용자 정의 대화상자에서 조회하는 예제 | 1.5.26.928 |
