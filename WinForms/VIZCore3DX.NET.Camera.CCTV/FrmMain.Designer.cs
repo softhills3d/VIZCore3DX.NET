@@ -31,11 +31,20 @@
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmMain));
             this.splitContainer1 = new System.Windows.Forms.SplitContainer();
             this.groupBox3 = new System.Windows.Forms.GroupBox();
+            this.btnRegister = new System.Windows.Forms.Button();
+            this.txtKeyword = new System.Windows.Forms.TextBox();
             this.lvList = new System.Windows.Forms.ListView();
             this.columnHeader1 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.columnHeader2 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.columnHeader3 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.columnHeader4 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
+            this.groupBox5 = new System.Windows.Forms.GroupBox();
+            this.lblHide = new System.Windows.Forms.Label();
+            this.btnRestore = new System.Windows.Forms.Button();
+            this.btnHideBetween = new System.Windows.Forms.Button();
+            this.ckShowCctv = new System.Windows.Forms.CheckBox();
+            this.ckHideCrossing = new System.Windows.Forms.CheckBox();
+            this.ckHideBehind = new System.Windows.Forms.CheckBox();
             this.groupBox4 = new System.Windows.Forms.GroupBox();
             this.txtDirZ = new System.Windows.Forms.TextBox();
             this.txtDirY = new System.Windows.Forms.TextBox();
@@ -57,6 +66,7 @@
             this.splitContainer1.Panel1.SuspendLayout();
             this.splitContainer1.SuspendLayout();
             this.groupBox3.SuspendLayout();
+            this.groupBox5.SuspendLayout();
             this.groupBox4.SuspendLayout();
             this.groupBox2.SuspendLayout();
             this.groupBox1.SuspendLayout();
@@ -73,6 +83,7 @@
             // 
             // splitContainer1.Panel1
             // 
+            this.splitContainer1.Panel1.Controls.Add(this.groupBox5);
             this.splitContainer1.Panel1.Controls.Add(this.groupBox3);
             this.splitContainer1.Panel1.Controls.Add(this.groupBox4);
             this.splitContainer1.Panel1.Controls.Add(this.groupBox2);
@@ -86,6 +97,8 @@
             this.groupBox3.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
+            this.groupBox3.Controls.Add(this.btnRegister);
+            this.groupBox3.Controls.Add(this.txtKeyword);
             this.groupBox3.Controls.Add(this.lvList);
             this.groupBox3.Location = new System.Drawing.Point(12, 357);
             this.groupBox3.Name = "groupBox3";
@@ -93,6 +106,27 @@
             this.groupBox3.TabIndex = 2;
             this.groupBox3.TabStop = false;
             this.groupBox3.Text = "CCTV";
+            // 
+            // btnRegister
+            // 
+            this.btnRegister.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnRegister.Location = new System.Drawing.Point(200, 19);
+            this.btnRegister.Name = "btnRegister";
+            this.btnRegister.Size = new System.Drawing.Size(80, 23);
+            this.btnRegister.TabIndex = 1;
+            this.btnRegister.Text = "노드 등록";
+            this.btnRegister.UseVisualStyleBackColor = true;
+            this.btnRegister.Click += new System.EventHandler(this.btnRegister_Click);
+            // 
+            // txtKeyword
+            // 
+            this.txtKeyword.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.txtKeyword.Location = new System.Drawing.Point(6, 20);
+            this.txtKeyword.Name = "txtKeyword";
+            this.txtKeyword.Size = new System.Drawing.Size(188, 21);
+            this.txtKeyword.TabIndex = 0;
+            this.txtKeyword.Text = "CCTV_CAMERA";
             // 
             // lvList
             // 
@@ -107,10 +141,10 @@
             this.lvList.FullRowSelect = true;
             this.lvList.GridLines = true;
             this.lvList.HideSelection = false;
-            this.lvList.Location = new System.Drawing.Point(6, 20);
+            this.lvList.Location = new System.Drawing.Point(6, 48);
             this.lvList.Name = "lvList";
-            this.lvList.Size = new System.Drawing.Size(274, 271);
-            this.lvList.TabIndex = 0;
+            this.lvList.Size = new System.Drawing.Size(274, 243);
+            this.lvList.TabIndex = 2;
             this.lvList.UseCompatibleStateImageBehavior = false;
             this.lvList.View = System.Windows.Forms.View.Details;
             this.lvList.DoubleClick += new System.EventHandler(this.lvList_MouseDoubleClick);
@@ -133,6 +167,89 @@
             // 
             this.columnHeader4.Text = "Z";
             this.columnHeader4.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
+            // 
+            // groupBox5
+            // 
+            this.groupBox5.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.groupBox5.Controls.Add(this.lblHide);
+            this.groupBox5.Controls.Add(this.btnRestore);
+            this.groupBox5.Controls.Add(this.btnHideBetween);
+            this.groupBox5.Controls.Add(this.ckShowCctv);
+            this.groupBox5.Controls.Add(this.ckHideCrossing);
+            this.groupBox5.Controls.Add(this.ckHideBehind);
+            this.groupBox5.Location = new System.Drawing.Point(12, 672);
+            this.groupBox5.Name = "groupBox5";
+            this.groupBox5.Size = new System.Drawing.Size(294, 145);
+            this.groupBox5.TabIndex = 4;
+            this.groupBox5.TabStop = false;
+            this.groupBox5.Text = "Hide";
+            // 
+            // lblHide
+            // 
+            this.lblHide.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblHide.Location = new System.Drawing.Point(12, 121);
+            this.lblHide.Name = "lblHide";
+            this.lblHide.Size = new System.Drawing.Size(268, 14);
+            this.lblHide.TabIndex = 5;
+            // 
+            // btnRestore
+            // 
+            this.btnRestore.Location = new System.Drawing.Point(200, 90);
+            this.btnRestore.Name = "btnRestore";
+            this.btnRestore.Size = new System.Drawing.Size(80, 23);
+            this.btnRestore.TabIndex = 4;
+            this.btnRestore.Text = "복원";
+            this.btnRestore.UseVisualStyleBackColor = true;
+            this.btnRestore.Click += new System.EventHandler(this.btnRestore_Click);
+            // 
+            // btnHideBetween
+            // 
+            this.btnHideBetween.Location = new System.Drawing.Point(12, 90);
+            this.btnHideBetween.Name = "btnHideBetween";
+            this.btnHideBetween.Size = new System.Drawing.Size(182, 23);
+            this.btnHideBetween.TabIndex = 3;
+            this.btnHideBetween.Text = "카메라 ~ CCTV 사이 숨김";
+            this.btnHideBetween.UseVisualStyleBackColor = true;
+            this.btnHideBetween.Click += new System.EventHandler(this.btnHideBetween_Click);
+            // 
+            // ckShowCctv
+            // 
+            this.ckShowCctv.AutoSize = true;
+            this.ckShowCctv.Checked = true;
+            this.ckShowCctv.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.ckShowCctv.Location = new System.Drawing.Point(12, 66);
+            this.ckShowCctv.Name = "ckShowCctv";
+            this.ckShowCctv.Size = new System.Drawing.Size(84, 16);
+            this.ckShowCctv.TabIndex = 2;
+            this.ckShowCctv.Text = "CCTV 표시";
+            this.ckShowCctv.UseVisualStyleBackColor = true;
+            this.ckShowCctv.CheckedChanged += new System.EventHandler(this.ckShowCctv_CheckedChanged);
+            // 
+            // ckHideCrossing
+            // 
+            this.ckHideCrossing.AutoSize = true;
+            this.ckHideCrossing.Location = new System.Drawing.Point(30, 44);
+            this.ckHideCrossing.Name = "ckHideCrossing";
+            this.ckHideCrossing.Size = new System.Drawing.Size(124, 16);
+            this.ckHideCrossing.TabIndex = 1;
+            this.ckHideCrossing.Text = "걸친 부재도 숨김";
+            this.ckHideCrossing.UseVisualStyleBackColor = true;
+            this.ckHideCrossing.CheckedChanged += new System.EventHandler(this.ckHideCrossing_CheckedChanged);
+            // 
+            // ckHideBehind
+            // 
+            this.ckHideBehind.AutoSize = true;
+            this.ckHideBehind.Checked = true;
+            this.ckHideBehind.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.ckHideBehind.Location = new System.Drawing.Point(12, 22);
+            this.ckHideBehind.Name = "ckHideBehind";
+            this.ckHideBehind.Size = new System.Drawing.Size(216, 16);
+            this.ckHideBehind.TabIndex = 0;
+            this.ckHideBehind.Text = "CCTV 뒤쪽 숨김 (이동할 때 적용)";
+            this.ckHideBehind.UseVisualStyleBackColor = true;
+            this.ckHideBehind.CheckedChanged += new System.EventHandler(this.ckHideBehind_CheckedChanged);
             // 
             // groupBox4
             // 
@@ -351,6 +468,9 @@
             ((System.ComponentModel.ISupportInitialize)(this.splitContainer1)).EndInit();
             this.splitContainer1.ResumeLayout(false);
             this.groupBox3.ResumeLayout(false);
+            this.groupBox3.PerformLayout();
+            this.groupBox5.ResumeLayout(false);
+            this.groupBox5.PerformLayout();
             this.groupBox4.ResumeLayout(false);
             this.groupBox4.PerformLayout();
             this.groupBox2.ResumeLayout(false);
@@ -388,6 +508,15 @@
         private System.Windows.Forms.ColumnHeader columnHeader2;
         private System.Windows.Forms.ColumnHeader columnHeader3;
         private System.Windows.Forms.ColumnHeader columnHeader4;
+        private System.Windows.Forms.TextBox txtKeyword;
+        private System.Windows.Forms.Button btnRegister;
+        private System.Windows.Forms.GroupBox groupBox5;
+        private System.Windows.Forms.CheckBox ckHideBehind;
+        private System.Windows.Forms.CheckBox ckHideCrossing;
+        private System.Windows.Forms.CheckBox ckShowCctv;
+        private System.Windows.Forms.Button btnHideBetween;
+        private System.Windows.Forms.Button btnRestore;
+        private System.Windows.Forms.Label lblHide;
     }
 }
 
