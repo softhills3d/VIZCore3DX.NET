@@ -33,6 +33,7 @@
             this.splitContainer1 = new System.Windows.Forms.SplitContainer();
             this.grpPath = new System.Windows.Forms.GroupBox();
             this.btnOpenPath = new System.Windows.Forms.Button();
+            this.btnCorrect = new System.Windows.Forms.Button();
             this.btnSavePath = new System.Windows.Forms.Button();
             this.chkShowPath = new System.Windows.Forms.CheckBox();
             this.lstWaypoints = new System.Windows.Forms.ListBox();
@@ -41,14 +42,21 @@
             this.btnAdd = new System.Windows.Forms.Button();
             this.grpAvatar = new System.Windows.Forms.GroupBox();
             this.lblAvatarHint = new System.Windows.Forms.Label();
+            this.chkAddOnRelocate = new System.Windows.Forms.CheckBox();
+            this.btnRelocate = new System.Windows.Forms.Button();
             this.btnAvatarMode = new System.Windows.Forms.Button();
             this.btnPlace = new System.Windows.Forms.Button();
             this.grpModel = new System.Windows.Forms.GroupBox();
             this.lblModelHint = new System.Windows.Forms.Label();
             this.btnOpenModel = new System.Windows.Forms.Button();
             this.grpPlay = new System.Windows.Forms.GroupBox();
+            this.chkFollow = new System.Windows.Forms.CheckBox();
             this.chkCollision = new System.Windows.Forms.CheckBox();
             this.numSpeed = new System.Windows.Forms.NumericUpDown();
+            this.lblClimb = new System.Windows.Forms.Label();
+            this.numClimb = new System.Windows.Forms.NumericUpDown();
+            this.lblSlope = new System.Windows.Forms.Label();
+            this.numSlope = new System.Windows.Forms.NumericUpDown();
             this.lblSpeed = new System.Windows.Forms.Label();
             this.btnRewind = new System.Windows.Forms.Button();
             this.btnPause = new System.Windows.Forms.Button();
@@ -65,6 +73,8 @@
             this.grpModel.SuspendLayout();
             this.grpPlay.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.numSpeed)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.numClimb)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.numSlope)).BeginInit();
             this.SuspendLayout();
             //
             // splitContainer1
@@ -90,15 +100,16 @@
             //
             this.grpPath.Controls.Add(this.btnOpenPath);
             this.grpPath.Controls.Add(this.btnSavePath);
+            this.grpPath.Controls.Add(this.btnCorrect);
             this.grpPath.Controls.Add(this.chkShowPath);
             this.grpPath.Controls.Add(this.lstWaypoints);
             this.grpPath.Controls.Add(this.btnClear);
             this.grpPath.Controls.Add(this.btnRemove);
             this.grpPath.Controls.Add(this.btnAdd);
             this.grpPath.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.grpPath.Location = new System.Drawing.Point(8, 200);
+            this.grpPath.Location = new System.Drawing.Point(8, 229);
             this.grpPath.Name = "grpPath";
-            this.grpPath.Size = new System.Drawing.Size(344, 446);
+            this.grpPath.Size = new System.Drawing.Size(344, 379);
             this.grpPath.TabIndex = 2;
             this.grpPath.TabStop = false;
             this.grpPath.Text = "3. 경로";
@@ -106,10 +117,10 @@
             // btnOpenPath
             //
             this.btnOpenPath.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
-            this.btnOpenPath.Location = new System.Drawing.Point(176, 408);
+            this.btnOpenPath.Location = new System.Drawing.Point(176, 341);
             this.btnOpenPath.Name = "btnOpenPath";
             this.btnOpenPath.Size = new System.Drawing.Size(156, 23);
-            this.btnOpenPath.TabIndex = 6;
+            this.btnOpenPath.TabIndex = 7;
             this.btnOpenPath.Text = "경로 열기";
             this.btnOpenPath.UseVisualStyleBackColor = true;
             this.btnOpenPath.Click += new System.EventHandler(this.btnOpenPath_Click);
@@ -117,13 +128,24 @@
             // btnSavePath
             //
             this.btnSavePath.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
-            this.btnSavePath.Location = new System.Drawing.Point(12, 408);
+            this.btnSavePath.Location = new System.Drawing.Point(12, 341);
             this.btnSavePath.Name = "btnSavePath";
             this.btnSavePath.Size = new System.Drawing.Size(156, 23);
-            this.btnSavePath.TabIndex = 5;
+            this.btnSavePath.TabIndex = 6;
             this.btnSavePath.Text = "경로 저장";
             this.btnSavePath.UseVisualStyleBackColor = true;
             this.btnSavePath.Click += new System.EventHandler(this.btnSavePath_Click);
+            //
+            // btnCorrect
+            //
+            this.btnCorrect.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.btnCorrect.Location = new System.Drawing.Point(176, 309);
+            this.btnCorrect.Name = "btnCorrect";
+            this.btnCorrect.Size = new System.Drawing.Size(156, 23);
+            this.btnCorrect.TabIndex = 5;
+            this.btnCorrect.Text = "보정 경로로 바꾸기";
+            this.btnCorrect.UseVisualStyleBackColor = true;
+            this.btnCorrect.Click += new System.EventHandler(this.btnCorrect_Click);
             //
             // chkShowPath
             //
@@ -131,7 +153,7 @@
             this.chkShowPath.AutoSize = true;
             this.chkShowPath.Checked = true;
             this.chkShowPath.CheckState = System.Windows.Forms.CheckState.Checked;
-            this.chkShowPath.Location = new System.Drawing.Point(12, 380);
+            this.chkShowPath.Location = new System.Drawing.Point(12, 313);
             this.chkShowPath.Name = "chkShowPath";
             this.chkShowPath.Size = new System.Drawing.Size(72, 16);
             this.chkShowPath.TabIndex = 4;
@@ -149,8 +171,10 @@
             this.lstWaypoints.ItemHeight = 12;
             this.lstWaypoints.Location = new System.Drawing.Point(12, 54);
             this.lstWaypoints.Name = "lstWaypoints";
-            this.lstWaypoints.Size = new System.Drawing.Size(320, 316);
+            this.lstWaypoints.Size = new System.Drawing.Size(320, 249);
             this.lstWaypoints.TabIndex = 3;
+            this.lstWaypoints.SelectedIndexChanged += new System.EventHandler(this.lstWaypoints_SelectedIndexChanged);
+            this.lstWaypoints.DoubleClick += new System.EventHandler(this.lstWaypoints_DoubleClick);
             //
             // btnClear
             //
@@ -185,12 +209,14 @@
             // grpAvatar
             //
             this.grpAvatar.Controls.Add(this.lblAvatarHint);
+            this.grpAvatar.Controls.Add(this.chkAddOnRelocate);
+            this.grpAvatar.Controls.Add(this.btnRelocate);
             this.grpAvatar.Controls.Add(this.btnAvatarMode);
             this.grpAvatar.Controls.Add(this.btnPlace);
             this.grpAvatar.Dock = System.Windows.Forms.DockStyle.Top;
             this.grpAvatar.Location = new System.Drawing.Point(8, 104);
             this.grpAvatar.Name = "grpAvatar";
-            this.grpAvatar.Size = new System.Drawing.Size(344, 96);
+            this.grpAvatar.Size = new System.Drawing.Size(344, 125);
             this.grpAvatar.TabIndex = 1;
             this.grpAvatar.TabStop = false;
             this.grpAvatar.Text = "2. 아바타";
@@ -199,11 +225,32 @@
             //
             this.lblAvatarHint.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
             | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblAvatarHint.Location = new System.Drawing.Point(12, 54);
+            this.lblAvatarHint.Location = new System.Drawing.Point(12, 83);
             this.lblAvatarHint.Name = "lblAvatarHint";
             this.lblAvatarHint.Size = new System.Drawing.Size(320, 32);
-            this.lblAvatarHint.TabIndex = 2;
-            this.lblAvatarHint.Text = "바닥을 클릭해 놓습니다(두 번째 클릭은 바라볼 방향).\r\n아바타 모드에서 걸어가 경유점 자리로 옮깁니다.";
+            this.lblAvatarHint.TabIndex = 4;
+            this.lblAvatarHint.Text = "바닥을 클릭해 놓습니다(설정에 따라 방향도 클릭).\r\n아바타 모드로 걷거나 [위치 다시 지정]으로 옮깁니다.";
+            //
+            // chkAddOnRelocate
+            //
+            this.chkAddOnRelocate.AutoSize = true;
+            this.chkAddOnRelocate.Location = new System.Drawing.Point(178, 57);
+            this.chkAddOnRelocate.Name = "chkAddOnRelocate";
+            this.chkAddOnRelocate.Size = new System.Drawing.Size(132, 16);
+            this.chkAddOnRelocate.TabIndex = 3;
+            this.chkAddOnRelocate.Text = "옮기면 경유점 추가";
+            this.chkAddOnRelocate.UseVisualStyleBackColor = true;
+            this.chkAddOnRelocate.CheckedChanged += new System.EventHandler(this.chkAddOnRelocate_CheckedChanged);
+            //
+            // btnRelocate
+            //
+            this.btnRelocate.Location = new System.Drawing.Point(12, 53);
+            this.btnRelocate.Name = "btnRelocate";
+            this.btnRelocate.Size = new System.Drawing.Size(156, 23);
+            this.btnRelocate.TabIndex = 2;
+            this.btnRelocate.Text = "위치 다시 지정";
+            this.btnRelocate.UseVisualStyleBackColor = true;
+            this.btnRelocate.Click += new System.EventHandler(this.btnRelocate_Click);
             //
             // btnAvatarMode
             //
@@ -211,7 +258,7 @@
             this.btnAvatarMode.Name = "btnAvatarMode";
             this.btnAvatarMode.Size = new System.Drawing.Size(156, 23);
             this.btnAvatarMode.TabIndex = 1;
-            this.btnAvatarMode.Text = "아바타 모드 켜기 / 끄기";
+            this.btnAvatarMode.Text = "아바타 모드 켜기";
             this.btnAvatarMode.UseVisualStyleBackColor = true;
             this.btnAvatarMode.Click += new System.EventHandler(this.btnAvatarMode_Click);
             //
@@ -259,6 +306,11 @@
             //
             // grpPlay
             //
+            this.grpPlay.Controls.Add(this.chkFollow);
+            this.grpPlay.Controls.Add(this.numSlope);
+            this.grpPlay.Controls.Add(this.lblSlope);
+            this.grpPlay.Controls.Add(this.numClimb);
+            this.grpPlay.Controls.Add(this.lblClimb);
             this.grpPlay.Controls.Add(this.chkCollision);
             this.grpPlay.Controls.Add(this.numSpeed);
             this.grpPlay.Controls.Add(this.lblSpeed);
@@ -266,22 +318,91 @@
             this.grpPlay.Controls.Add(this.btnPause);
             this.grpPlay.Controls.Add(this.btnPlay);
             this.grpPlay.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.grpPlay.Location = new System.Drawing.Point(8, 646);
+            this.grpPlay.Location = new System.Drawing.Point(8, 608);
             this.grpPlay.Name = "grpPlay";
-            this.grpPlay.Size = new System.Drawing.Size(344, 124);
+            this.grpPlay.Size = new System.Drawing.Size(344, 150);
             this.grpPlay.TabIndex = 3;
             this.grpPlay.TabStop = false;
             this.grpPlay.Text = "4. 재생";
             //
+            // chkFollow
+            //
+            this.chkFollow.AutoSize = true;
+            this.chkFollow.Checked = true;
+            this.chkFollow.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkFollow.Location = new System.Drawing.Point(190, 60);
+            this.chkFollow.Name = "chkFollow";
+            this.chkFollow.Size = new System.Drawing.Size(112, 16);
+            this.chkFollow.TabIndex = 6;
+            this.chkFollow.Text = "카메라 따라가기";
+            this.chkFollow.UseVisualStyleBackColor = true;
+            this.chkFollow.CheckedChanged += new System.EventHandler(this.chkFollow_CheckedChanged);
+            //
             // chkCollision
             //
             this.chkCollision.AutoSize = true;
+            this.chkCollision.Checked = true;
+            this.chkCollision.CheckState = System.Windows.Forms.CheckState.Checked;
             this.chkCollision.Location = new System.Drawing.Point(12, 92);
             this.chkCollision.Name = "chkCollision";
-            this.chkCollision.Size = new System.Drawing.Size(290, 16);
+            this.chkCollision.Size = new System.Drawing.Size(76, 16);
             this.chkCollision.TabIndex = 5;
-            this.chkCollision.Text = "충돌 반영 (벽·턱을 따라 걷는 자리를 미리 계산)";
+            this.chkCollision.Text = "충돌 반영";
             this.chkCollision.UseVisualStyleBackColor = true;
+            //
+            // lblClimb
+            //
+            this.lblClimb.AutoSize = true;
+            this.lblClimb.Location = new System.Drawing.Point(118, 94);
+            this.lblClimb.Name = "lblClimb";
+            this.lblClimb.Size = new System.Drawing.Size(121, 12);
+            this.lblClimb.TabIndex = 7;
+            this.lblClimb.Text = "오를 수 있는 턱 (mm)";
+            //
+            // numClimb
+            //
+            this.numClimb.Increment = new decimal(new int[] {
+            50,
+            0,
+            0,
+            0});
+            this.numClimb.Location = new System.Drawing.Point(250, 90);
+            this.numClimb.Maximum = new decimal(new int[] {
+            2000,
+            0,
+            0,
+            0});
+            this.numClimb.Name = "numClimb";
+            this.numClimb.Size = new System.Drawing.Size(82, 21);
+            this.numClimb.TabIndex = 8;
+            this.numClimb.ValueChanged += new System.EventHandler(this.numClimb_ValueChanged);
+            //
+            // lblSlope
+            //
+            this.lblSlope.AutoSize = true;
+            this.lblSlope.Location = new System.Drawing.Point(118, 120);
+            this.lblSlope.Name = "lblSlope";
+            this.lblSlope.Size = new System.Drawing.Size(115, 12);
+            this.lblSlope.TabIndex = 9;
+            this.lblSlope.Text = "오를 수 있는 경사 (°)";
+            //
+            // numSlope
+            //
+            this.numSlope.Increment = new decimal(new int[] {
+            5,
+            0,
+            0,
+            0});
+            this.numSlope.Location = new System.Drawing.Point(250, 116);
+            this.numSlope.Maximum = new decimal(new int[] {
+            89,
+            0,
+            0,
+            0});
+            this.numSlope.Name = "numSlope";
+            this.numSlope.Size = new System.Drawing.Size(82, 21);
+            this.numSlope.TabIndex = 10;
+            this.numSlope.ValueChanged += new System.EventHandler(this.numSlope_ValueChanged);
             //
             // numSpeed
             //
@@ -354,9 +475,9 @@
             //
             this.lblStatus.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
             this.lblStatus.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.lblStatus.Location = new System.Drawing.Point(8, 770);
+            this.lblStatus.Location = new System.Drawing.Point(8, 758);
             this.lblStatus.Name = "lblStatus";
-            this.lblStatus.Size = new System.Drawing.Size(344, 22);
+            this.lblStatus.Size = new System.Drawing.Size(344, 34);
             this.lblStatus.TabIndex = 4;
             this.lblStatus.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             //
@@ -389,10 +510,13 @@
             this.grpPath.ResumeLayout(false);
             this.grpPath.PerformLayout();
             this.grpAvatar.ResumeLayout(false);
+            this.grpAvatar.PerformLayout();
             this.grpModel.ResumeLayout(false);
             this.grpPlay.ResumeLayout(false);
             this.grpPlay.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.numSpeed)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.numClimb)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.numSlope)).EndInit();
             this.ResumeLayout(false);
 
         }
@@ -406,6 +530,8 @@
         private System.Windows.Forms.GroupBox grpAvatar;
         private System.Windows.Forms.Button btnPlace;
         private System.Windows.Forms.Button btnAvatarMode;
+        private System.Windows.Forms.Button btnRelocate;
+        private System.Windows.Forms.CheckBox chkAddOnRelocate;
         private System.Windows.Forms.Label lblAvatarHint;
         private System.Windows.Forms.GroupBox grpPath;
         private System.Windows.Forms.Button btnAdd;
@@ -413,6 +539,7 @@
         private System.Windows.Forms.Button btnClear;
         private System.Windows.Forms.ListBox lstWaypoints;
         private System.Windows.Forms.CheckBox chkShowPath;
+        private System.Windows.Forms.Button btnCorrect;
         private System.Windows.Forms.Button btnSavePath;
         private System.Windows.Forms.Button btnOpenPath;
         private System.Windows.Forms.GroupBox grpPlay;
@@ -421,7 +548,12 @@
         private System.Windows.Forms.Button btnRewind;
         private System.Windows.Forms.Label lblSpeed;
         private System.Windows.Forms.NumericUpDown numSpeed;
+        private System.Windows.Forms.Label lblClimb;
+        private System.Windows.Forms.NumericUpDown numClimb;
+        private System.Windows.Forms.Label lblSlope;
+        private System.Windows.Forms.NumericUpDown numSlope;
         private System.Windows.Forms.CheckBox chkCollision;
+        private System.Windows.Forms.CheckBox chkFollow;
         private System.Windows.Forms.Label lblStatus;
         private System.Windows.Forms.Timer tmrPlay;
         private System.Windows.Forms.OpenFileDialog dlgOpenPath;
