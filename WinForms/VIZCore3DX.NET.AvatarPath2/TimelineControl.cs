@@ -294,6 +294,7 @@ namespace VIZCore3DX.NET.AvatarPath2
         {
             if (bar.NeedsTrace) return " · 충돌 다시 반영 필요";
             if (bar.Walked == null) return "";
+            if (bar.StoppedAt >= 0) return " · 충돌 반영 (막혀 멈춤)";
             return bar.Blocked.Count == 0 ? " · 충돌 반영" : string.Format(" · 충돌 반영 (막힘 {0})", bar.Blocked.Count);
         }
 

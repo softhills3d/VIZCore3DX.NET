@@ -68,13 +68,15 @@
             this.numClimb = new System.Windows.Forms.NumericUpDown();
             this.lblSlope = new System.Windows.Forms.Label();
             this.numSlope = new System.Windows.Forms.NumericUpDown();
+            this.lblBlocked = new System.Windows.Forms.Label();
+            this.radPass = new System.Windows.Forms.RadioButton();
+            this.radStop = new System.Windows.Forms.RadioButton();
             this.btnTrace = new System.Windows.Forms.Button();
             this.btnTraceAll = new System.Windows.Forms.Button();
             this.btnClearTrace = new System.Windows.Forms.Button();
             this.btnClearTraceAll = new System.Windows.Forms.Button();
             this.lblTrace = new System.Windows.Forms.Label();
             this.lblTraceAll = new System.Windows.Forms.Label();
-            this.lblTraceHint = new System.Windows.Forms.Label();
             this.chkShowPath = new System.Windows.Forms.CheckBox();
             this.chkFollow = new System.Windows.Forms.CheckBox();
             this.chkAutoTime = new System.Windows.Forms.CheckBox();
@@ -235,13 +237,15 @@
             //
             // grpTrace
             //
-            this.grpTrace.Controls.Add(this.lblTraceHint);
             this.grpTrace.Controls.Add(this.lblTraceAll);
             this.grpTrace.Controls.Add(this.lblTrace);
             this.grpTrace.Controls.Add(this.btnClearTraceAll);
             this.grpTrace.Controls.Add(this.btnClearTrace);
             this.grpTrace.Controls.Add(this.btnTraceAll);
             this.grpTrace.Controls.Add(this.btnTrace);
+            this.grpTrace.Controls.Add(this.radStop);
+            this.grpTrace.Controls.Add(this.radPass);
+            this.grpTrace.Controls.Add(this.lblBlocked);
             this.grpTrace.Controls.Add(this.numSlope);
             this.grpTrace.Controls.Add(this.lblSlope);
             this.grpTrace.Controls.Add(this.numClimb);
@@ -663,12 +667,44 @@
             0});
             this.numSlope.ValueChanged += new System.EventHandler(this.numRule_ValueChanged);
             //
+            // lblBlocked
+            //
+            this.lblBlocked.Location = new System.Drawing.Point(12, 67);
+            this.lblBlocked.Name = "lblBlocked";
+            this.lblBlocked.Size = new System.Drawing.Size(46, 21);
+            this.lblBlocked.TabIndex = 5;
+            this.lblBlocked.Text = "막히면";
+            this.lblBlocked.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            //
+            // radPass
+            //
+            this.radPass.Checked = true;
+            this.radPass.Location = new System.Drawing.Point(62, 69);
+            this.radPass.Name = "radPass";
+            this.radPass.Size = new System.Drawing.Size(272, 18);
+            this.radPass.TabIndex = 6;
+            this.radPass.Text = "다음 경유점까지 통과한 뒤 계속";
+            this.radPass.TabStop = true;
+            this.radPass.UseVisualStyleBackColor = true;
+            this.toolTip1.SetToolTip(this.radPass, "막힌 자리에서 다음 경유점까지는 충돌을 보지 않고 곧게 지나가고, 그 경유점부터 다시 충돌을 봅니다.");
+            //
+            // radStop
+            //
+            this.radStop.Location = new System.Drawing.Point(62, 89);
+            this.radStop.Name = "radStop";
+            this.radStop.Size = new System.Drawing.Size(272, 18);
+            this.radStop.TabIndex = 7;
+            this.radStop.Text = "막힌 자리에서 멈춤";
+            this.radStop.UseVisualStyleBackColor = true;
+            this.toolTip1.SetToolTip(this.radStop, "막힌 자리에 서서 막대가 끝날 때까지 기다립니다. 다음 막대는 그 자리에서 이어집니다.");
+            this.radStop.CheckedChanged += new System.EventHandler(this.numRule_ValueChanged);
+            //
             // btnTrace
             //
-            this.btnTrace.Location = new System.Drawing.Point(12, 72);
+            this.btnTrace.Location = new System.Drawing.Point(12, 116);
             this.btnTrace.Name = "btnTrace";
             this.btnTrace.Size = new System.Drawing.Size(156, 23);
-            this.btnTrace.TabIndex = 5;
+            this.btnTrace.TabIndex = 8;
             this.btnTrace.Text = "고른 막대에 반영";
             this.btnTrace.UseVisualStyleBackColor = true;
             this.toolTip1.SetToolTip(this.btnTrace, "고른 막대의 경로만 벽과 턱을 살펴 다시 계산합니다.");
@@ -676,10 +712,10 @@
             //
             // btnTraceAll
             //
-            this.btnTraceAll.Location = new System.Drawing.Point(176, 72);
+            this.btnTraceAll.Location = new System.Drawing.Point(176, 116);
             this.btnTraceAll.Name = "btnTraceAll";
             this.btnTraceAll.Size = new System.Drawing.Size(156, 23);
-            this.btnTraceAll.TabIndex = 6;
+            this.btnTraceAll.TabIndex = 9;
             this.btnTraceAll.Text = "모든 막대에 반영";
             this.btnTraceAll.UseVisualStyleBackColor = true;
             this.toolTip1.SetToolTip(this.btnTraceAll, "모든 아바타의 이동 막대를 벽과 턱을 살펴 다시 계산합니다.");
@@ -687,10 +723,10 @@
             //
             // btnClearTrace
             //
-            this.btnClearTrace.Location = new System.Drawing.Point(12, 99);
+            this.btnClearTrace.Location = new System.Drawing.Point(12, 143);
             this.btnClearTrace.Name = "btnClearTrace";
             this.btnClearTrace.Size = new System.Drawing.Size(156, 23);
-            this.btnClearTrace.TabIndex = 7;
+            this.btnClearTrace.TabIndex = 10;
             this.btnClearTrace.Text = "고른 막대만 풀기";
             this.btnClearTrace.UseVisualStyleBackColor = true;
             this.toolTip1.SetToolTip(this.btnClearTrace, "고른 막대만 경유점을 곧게 잇는 경로로 되돌립니다.");
@@ -698,10 +734,10 @@
             //
             // btnClearTraceAll
             //
-            this.btnClearTraceAll.Location = new System.Drawing.Point(176, 99);
+            this.btnClearTraceAll.Location = new System.Drawing.Point(176, 143);
             this.btnClearTraceAll.Name = "btnClearTraceAll";
             this.btnClearTraceAll.Size = new System.Drawing.Size(156, 23);
-            this.btnClearTraceAll.TabIndex = 8;
+            this.btnClearTraceAll.TabIndex = 11;
             this.btnClearTraceAll.Text = "모든 막대 풀기";
             this.btnClearTraceAll.UseVisualStyleBackColor = true;
             this.toolTip1.SetToolTip(this.btnClearTraceAll, "모든 아바타의 막대를 경유점을 곧게 잇는 경로로 되돌립니다.");
@@ -709,31 +745,21 @@
             //
             // lblTrace
             //
-            this.lblTrace.Location = new System.Drawing.Point(12, 128);
+            this.lblTrace.Location = new System.Drawing.Point(12, 171);
             this.lblTrace.Name = "lblTrace";
             this.lblTrace.Size = new System.Drawing.Size(326, 21);
-            this.lblTrace.TabIndex = 9;
+            this.lblTrace.TabIndex = 12;
             this.lblTrace.Text = "";
             this.lblTrace.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             //
             // lblTraceAll
             //
-            this.lblTraceAll.Location = new System.Drawing.Point(12, 149);
+            this.lblTraceAll.Location = new System.Drawing.Point(12, 191);
             this.lblTraceAll.Name = "lblTraceAll";
             this.lblTraceAll.Size = new System.Drawing.Size(326, 21);
-            this.lblTraceAll.TabIndex = 10;
+            this.lblTraceAll.TabIndex = 13;
             this.lblTraceAll.Text = "";
             this.lblTraceAll.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            //
-            // lblTraceHint
-            //
-            this.lblTraceHint.ForeColor = System.Drawing.SystemColors.GrayText;
-            this.lblTraceHint.Location = new System.Drawing.Point(12, 176);
-            this.lblTraceHint.Name = "lblTraceHint";
-            this.lblTraceHint.Size = new System.Drawing.Size(320, 30);
-            this.lblTraceHint.TabIndex = 11;
-            this.lblTraceHint.Text = "막히면 다음 경유점까지 곧게 지나가고,\r\n그다음 구간부터 다시 충돌을 봅니다. (모든 막대 공통)";
-            this.lblTraceHint.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             //
             // chkShowPath
             //
@@ -1145,13 +1171,15 @@
         private System.Windows.Forms.NumericUpDown numClimb;
         private System.Windows.Forms.Label lblSlope;
         private System.Windows.Forms.NumericUpDown numSlope;
+        private System.Windows.Forms.Label lblBlocked;
+        private System.Windows.Forms.RadioButton radPass;
+        private System.Windows.Forms.RadioButton radStop;
         private System.Windows.Forms.Button btnTrace;
         private System.Windows.Forms.Button btnTraceAll;
         private System.Windows.Forms.Button btnClearTrace;
         private System.Windows.Forms.Button btnClearTraceAll;
         private System.Windows.Forms.Label lblTrace;
         private System.Windows.Forms.Label lblTraceAll;
-        private System.Windows.Forms.Label lblTraceHint;
         private System.Windows.Forms.CheckBox chkShowPath;
         private System.Windows.Forms.CheckBox chkFollow;
         private System.Windows.Forms.CheckBox chkAutoTime;

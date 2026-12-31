@@ -756,9 +756,24 @@ namespace VIZCore3DX.NET.AvatarPath2
             }
 
             timeline.Time = 0;
+            LoadRule();
             ApplyEdit();
             timeline.FitAll();
             SetStatus(string.Format("아바타 {0} 명의 타임라인을 열었습니다.", _rows.Count));
+        }
+
+        // 파일의 막대에 쓴 계산 기준을 화면에 채웁니다. 막대마다 기준이 다르면 다른 막대에는 다시 반영해야 한다고 표시됩니다.
+        private void LoadRule()
+        {
+            List<TimelineBar> traced = _rows.SelectMany(r => r.Bars).Where(b => b.Walked != null).ToList();
+            TimelineBar rule = traced.FirstOrDefault(b => b.TracedClimb + b.TracedSlope > 0);
+            if (rule != null)
+            {
+                numClimb.Value = Math.Max(numClimb.Minimum, Math.Min(numClimb.Maximum, (decimal)rule.TracedClimb));
+                numSlope.Value = Math.Max(numSlope.Minimum, Math.Min(numSlope.Maximum, (decimal)rule.TracedSlope));
+            }
+            TimelineBar blocked = traced.FirstOrDefault(b => b.Blocked.Count > 0);
+            if (blocked != null) (blocked.StoppedAt >= 0 ? radStop : radPass).Checked = true;
         }
 
         // 저장할 때의 프리셋으로 놓습니다. 이 PC 에 없는 프리셋이면 이 예제의 프리셋을 씁니다.
@@ -818,7 +833,7 @@ namespace VIZCore3DX.NET.AvatarPath2
         private static void FitDuration(TimelineRow row, TimelineBar bar)
         {
             double speed = bar.Posture != null ? PostureSpeed : NormalSpeed;
-            bar.Duration = Math.Max(TimelineControl.MinDuration, Math.Round(bar.Route.Length / speed, 1));
+            bar.Duration = Math.Max(TimelineControl.MinDuration, Math.Round(bar.Length / speed, 1));
             row.PushFollowing(bar);
         }
 
@@ -935,6 +950,7 @@ namespace VIZCore3DX.NET.AvatarPath2
         // 반영한 뒤 경로나 기준이 바뀌었는지. 기준이 적히지 않은 파일의 막대는 경로만 봅니다.
         private bool IsOutdated(TimelineBar bar)
         {
+            if (bar.Blocked.Count > 0 && bar.StoppedAt >= 0 != radStop.Checked) return true;
             return bar.NeedsTrace || (bar.Walked != null && bar.TracedClimb + bar.TracedSlope > 0
                 && (bar.TracedClimb != (double)numClimb.Value || bar.TracedSlope != (double)numSlope.Value));
         }
@@ -960,6 +976,7 @@ namespace VIZCore3DX.NET.AvatarPath2
             if (bar.NeedsTrace) return "경로가 바뀜 · 다시 반영 필요";
             if (outdated) return "계산 기준이 바뀜 · 다시 반영 필요";
             if (bar.Walked == null) return "반영 안 함 (경유점을 곧게 이음)";
+            if (bar.StoppedAt >= 0) return string.Format("반영됨 · 경유점 {0} 앞에서 막혀 멈춤", bar.StoppedAt + 1);
             return bar.Blocked.Count == 0 ? "반영됨 · 막힌 곳 없음" : string.Format("반영됨 · 막힌 {0}곳은 곧게 통과", bar.Blocked.Count);
         }
 
@@ -984,7 +1001,7 @@ namespace VIZCore3DX.NET.AvatarPath2
                 foreach (TimelineBar bar in row.Bars.Where(b => b.Route != null))
                 {
                     ShowPath(bar.Route, row.Color, bar == timeline.SelectedBar);
-                    foreach (VIZCore3DX.NET.Data.Vector3D point in bar.Blocked) ShowMarker(point, VIZCore3DX.NET.Data.MarkerIcon.Warning, "막힘 통과");
+                    foreach (VIZCore3DX.NET.Data.Vector3D point in bar.Blocked) ShowMarker(point, VIZCore3DX.NET.Data.MarkerIcon.Warning, bar.StoppedAt >= 0 ? "막혀 멈춤" : "막힘 통과");
                 }
 
             int index = lstPoints.SelectedIndex;
@@ -1139,7 +1156,7 @@ namespace VIZCore3DX.NET.AvatarPath2
             {
                 SetWalkRule((double)numClimb.Value, (double)numSlope.Value);
                 int blocked = await TraceEach(bars);
-                if (blocked >= 0) SetStatus(blocked == 0 ? "충돌을 반영했습니다. 막힌 곳이 없습니다." : string.Format("충돌을 반영했습니다. 막힌 {0} 곳은 곧게 지나갑니다.", blocked));
+                if (blocked >= 0) SetStatus("충돌을 반영했습니다. " + DescribeBlocked(blocked));
             }
             catch (Exception ex)
             {
@@ -1154,6 +1171,12 @@ namespace VIZCore3DX.NET.AvatarPath2
                     ApplyEdit();
                 }
             }
+        }
+
+        private string DescribeBlocked(int count)
+        {
+            if (count == 0) return "막힌 곳이 없습니다.";
+            return string.Format(radStop.Checked ? "막대 {0} 개는 막힌 자리에서 멈춥니다." : "막힌 {0} 곳은 곧게 지나갑니다.", count);
         }
 
         private void SetTracing(bool on)
@@ -1179,13 +1202,14 @@ namespace VIZCore3DX.NET.AvatarPath2
             return blocked;
         }
 
-        // 경유점 사이를 한 구간씩 계산합니다. 막히면 그 자리에서 다음 경유점까지는 충돌 없이 곧게 잇고, 다음 구간부터 다시 충돌을 봅니다.
+        // 경유점 사이를 한 구간씩 계산합니다. 막히면 고른 방식에 따라 다음 경유점까지 충돌 없이 곧게 잇고 다음 구간부터 다시 충돌을 보거나, 그 자리에서 멈춥니다.
         private async Task<bool> TraceBar(TimelineRow row, TimelineBar bar)
         {
             VIZCore3DX.NET.Data.Vector3D from = bar.Entry;
             List<VIZCore3DX.NET.Data.Vector3D> walked = new List<VIZCore3DX.NET.Data.Vector3D> { from };
             List<VIZCore3DX.NET.Data.Vector3D> blocked = new List<VIZCore3DX.NET.Data.Vector3D>();
-            for (int i = 0; i < bar.Points.Count; i++)
+            int stoppedAt = -1;
+            for (int i = 0; i < bar.Points.Count && stoppedAt < 0; i++)
             {
                 VIZCore3DX.NET.Data.Vector3D to = bar.Points[i];
                 List<VIZCore3DX.NET.Data.Vector3D> path = await TraceLeg(row, from, to);
@@ -1196,19 +1220,31 @@ namespace VIZCore3DX.NET.AvatarPath2
                 VIZCore3DX.NET.Data.Vector3D last = walked[walked.Count - 1];
                 bool reached = Route.Flat(last, to) < 500 && Math.Abs(last.Z - to.Z) < 500;
                 if (!reached) blocked.Add(last);
+                if (!reached && radStop.Checked) stoppedAt = i;
 
                 // 닿았으면 실제로 선 자리에서 이어 걷습니다. 찍은 자리로 옮기면 좁은 통로에서 난간에 낄 수 있습니다.
-                bool end = i == bar.Points.Count - 1;
-                if ((!reached || end) && Route.Distance(last, to) > 1) walked.Add(to);
+                if (stoppedAt < 0 && (!reached || i == bar.Points.Count - 1) && Route.Distance(last, to) > 1) walked.Add(to);
                 from = reached ? last : to;
             }
 
+            KeepWalked(bar, walked, blocked, stoppedAt);
+
+            // 멈춘 자리가 뒤 막대의 출발 자리가 되므로 바로 이어 줍니다.
+            row.Rebuild();
+            return true;
+        }
+
+        // 계산한 자리를 그때의 기준과 함께 막대에 담습니다.
+        private void KeepWalked(TimelineBar bar, List<VIZCore3DX.NET.Data.Vector3D> walked, List<VIZCore3DX.NET.Data.Vector3D> blocked, int stoppedAt)
+        {
+            // 한 걸음도 못 갔으면 출발 자리에 서 있는 길로 둡니다.
+            if (walked.Count == 1) walked.Add(walked[0]);
             bar.Walked = walked;
             bar.Blocked = blocked;
+            bar.StoppedAt = stoppedAt;
             bar.NeedsTrace = false;
             bar.TracedClimb = (double)numClimb.Value;
             bar.TracedSlope = (double)numSlope.Value;
-            return true;
         }
 
         // 한 구간을 걷는 자리들 (출발 자리는 뺌). 출발 자리가 난간 등에 끼어 한 걸음도 못 가면 옆으로 조금 비켜서 다시 해 봅니다.

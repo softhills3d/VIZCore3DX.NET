@@ -29,9 +29,12 @@ namespace VIZCore3DX.NET.AvatarPath2
         // 이동 막대의 경유점. 출발 자리는 넣지 않습니다. 앞 막대가 끝난 자리에서 저절로 이어집니다.
         public List<Vector3D> Points = new List<Vector3D>();
 
-        // 충돌을 반영해 미리 구한 자리들 (없으면 null) 과, 막혀서 다음 경유점까지 곧게 지나간 곳들
+        // 충돌을 반영해 미리 구한 자리들 (없으면 null) 과, 걷다가 막힌 곳들
         public List<Vector3D> Walked;
         public List<Vector3D> Blocked = new List<Vector3D>();
+
+        // 막힌 자리에서 멈췄으면 가지 못한 경유점의 번호, 아니면 -1 (막힌 곳은 다음 경유점까지 곧게 지나감)
+        public int StoppedAt = -1;
 
         // 충돌을 반영한 뒤 경로가 바뀌어 다시 계산해야 하는지, 그리고 반영할 때 쓴 기준 (오를 턱 mm·경사 도, 모르면 0)
         public bool NeedsTrace;
@@ -43,8 +46,21 @@ namespace VIZCore3DX.NET.AvatarPath2
 
         public double End { get { return Start + Duration; } }
 
+        // 막대 길이에 맞춰 걸을 거리 (mm). 막혀서 멈춘 막대도 끝까지 갈 때의 거리로 셈해, 걷는 속도가 달라지지 않게 합니다.
+        public double Length
+        {
+            get
+            {
+                if (Route == null) return 0;
+                double length = Route.Length;
+                for (int i = StoppedAt; i >= 0 && i < Points.Count; i++)
+                    length += Route.Distance(i == StoppedAt ? Walked[Walked.Count - 1] : Points[i - 1], Points[i]);
+                return length;
+            }
+        }
+
         // 이동 속도 (mm/초)
-        public double Speed { get { return Route != null && Duration > 0 ? Route.Length / Duration : 0; } }
+        public double Speed { get { return Duration > 0 ? Length / Duration : 0; } }
 
         // 계산한 값을 뺀 사본. 충돌을 반영한 막대의 사본은 출발 자리가 다르므로 다시 계산해야 합니다.
         public TimelineBar Clone()
@@ -57,6 +73,7 @@ namespace VIZCore3DX.NET.AvatarPath2
         {
             Walked = null;
             Blocked.Clear();
+            StoppedAt = -1;
             NeedsTrace = false;
         }
 
@@ -123,7 +140,7 @@ namespace VIZCore3DX.NET.AvatarPath2
                     points.AddRange(bar.Points);
                 }
                 bar.Route = new Route(points);
-                at = bar.Points[bar.Points.Count - 1];
+                at = bar.StoppedAt >= 0 ? bar.Walked[bar.Walked.Count - 1] : bar.Points[bar.Points.Count - 1];
             }
         }
 
@@ -144,7 +161,7 @@ namespace VIZCore3DX.NET.AvatarPath2
                 if (moves)
                 {
                     pose.Position = bar.Route.PositionAt(bar.Route.Length);
-                    pose.Heading = bar.Route.HeadingAt(bar.Route.Length);
+                    if (bar.Route.Length > 1) pose.Heading = bar.Route.HeadingAt(bar.Route.Length);
                 }
 
                 // 대기 막대가 마지막이면 끝난 뒤에도 그 자세를 지킵니다.
@@ -154,15 +171,15 @@ namespace VIZCore3DX.NET.AvatarPath2
             return pose;
         }
 
-        // 이동 막대가 시작되고 elapsed 초 지난 자리. 처음에는 서 있던 방향에서 길 쪽으로 돌아섭니다.
+        // 이동 막대가 시작되고 elapsed 초 지난 자리. 처음에는 서 있던 방향에서 길 쪽으로 돌아섭니다. 막혀서 멈춘 막대는 그 자리에 서서 막대가 끝나기를 기다립니다.
         private static Pose MovingPose(TimelineBar bar, double elapsed, double fromHeading)
         {
-            double distance = bar.Route.Length * elapsed / bar.Duration;
-            double heading = bar.Route.HeadingAt(distance);
+            double distance = bar.Speed * elapsed;
+            double heading = bar.Route.Length > 1 ? bar.Route.HeadingAt(distance) : fromHeading;
             double diff = Route.AngleDiff(fromHeading, heading);
             double turnTime = Math.Abs(diff) / TurnRate;
             if (elapsed < turnTime) heading = fromHeading + diff * (elapsed / turnTime);
-            return new Pose { Position = bar.Route.PositionAt(distance), Heading = heading, Posture = bar.Posture, Speed = bar.Speed };
+            return new Pose { Position = bar.Route.PositionAt(distance), Heading = heading, Posture = bar.Posture, Speed = distance < bar.Route.Length ? bar.Speed : 0 };
         }
 
         // start 초부터 duration 초 길이의 막대가 들어갈 수 있는 가장 이른 시각
@@ -236,6 +253,7 @@ namespace VIZCore3DX.NET.AvatarPath2
             if (bar.StartPosture != null) item.Add(new XAttribute("startPosture", bar.StartPosture));
             if (bar.Posture != null) item.Add(new XAttribute("posture", bar.Posture));
             item.Add(bar.Points.Select(p => new XElement("point", ToText(p))));
+            if (bar.StoppedAt >= 0) item.Add(new XAttribute("stoppedAt", bar.StoppedAt));
             if (bar.NeedsTrace) item.Add(new XAttribute("needsTrace", true));
             if (bar.Walked != null) item.Add(new XAttribute("climb", bar.TracedClimb), new XAttribute("slope", bar.TracedSlope));
             if (bar.Walked != null) item.Add(bar.Walked.Select(p => new XElement("walked", ToText(p))));
@@ -246,7 +264,7 @@ namespace VIZCore3DX.NET.AvatarPath2
         private static TimelineBar ToBar(XElement item)
         {
             List<Vector3D> walked = item.Elements("walked").Select(e => ToPoint(e.Value)).ToList();
-            return new TimelineBar
+            TimelineBar bar = new TimelineBar
             {
                 Kind = (string)item.Attribute("kind") == "stay" ? BarKind.Stay : BarKind.Move,
                 Start = Math.Max(0, ToNumber(item, "start")),
@@ -260,6 +278,9 @@ namespace VIZCore3DX.NET.AvatarPath2
                 TracedClimb = item.Attribute("climb") != null ? ToNumber(item, "climb") : 0,
                 TracedSlope = item.Attribute("slope") != null ? ToNumber(item, "slope") : 0
             };
+            int stoppedAt = item.Attribute("stoppedAt") != null ? (int)ToNumber(item, "stoppedAt") : -1;
+            if (bar.Walked != null && stoppedAt >= 0 && stoppedAt < bar.Points.Count) bar.StoppedAt = stoppedAt;
+            return bar;
         }
 
         private static string ToText(Vector3D p)
