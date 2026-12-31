@@ -33,6 +33,10 @@ namespace VIZCore3DX.NET.AvatarPath2
         public List<Vector3D> Walked;
         public List<Vector3D> Blocked = new List<Vector3D>();
 
+        // 충돌을 반영한 뒤 경로가 바뀌어 다시 계산해야 하는지, 그리고 반영할 때 쓴 기준 (오를 턱 mm·경사 도, 모르면 0)
+        public bool NeedsTrace;
+        public double TracedClimb, TracedSlope;
+
         // TimelineRow.Rebuild 가 계산하는 값 : 출발 자리, 걸을 길 (경유점이 없으면 null)
         public Vector3D Entry;
         public Route Route;
@@ -42,16 +46,26 @@ namespace VIZCore3DX.NET.AvatarPath2
         // 이동 속도 (mm/초)
         public double Speed { get { return Route != null && Duration > 0 ? Route.Length / Duration : 0; } }
 
-        // 계산한 값을 뺀 사본
+        // 계산한 값을 뺀 사본. 충돌을 반영한 막대의 사본은 출발 자리가 다르므로 다시 계산해야 합니다.
         public TimelineBar Clone()
         {
-            return new TimelineBar { Kind = Kind, Start = Start, Duration = Duration, StartPosture = StartPosture, Posture = Posture, Points = new List<Vector3D>(Points) };
+            return new TimelineBar { Kind = Kind, Start = Start, Duration = Duration, StartPosture = StartPosture, Posture = Posture, Points = new List<Vector3D>(Points), NeedsTrace = NeedsTrace || Walked != null };
         }
 
+        // 충돌 반영을 풀고 경유점을 곧게 이은 길로 돌립니다.
         public void ClearWalked()
         {
             Walked = null;
             Blocked.Clear();
+            NeedsTrace = false;
+        }
+
+        // 경로가 바뀌어 미리 구한 자리가 맞지 않습니다. 반영한 적이 있으면 다시 계산해야 한다고 남겨 둡니다.
+        public void OutdateWalked()
+        {
+            bool traced = NeedsTrace || Walked != null;
+            ClearWalked();
+            NeedsTrace = traced && Points.Count > 0;
         }
     }
 
@@ -100,7 +114,7 @@ namespace VIZCore3DX.NET.AvatarPath2
                 if (bar.Kind != BarKind.Move || bar.Points.Count == 0) continue;
 
                 // 출발 자리가 달라졌으면 미리 구한 자리들은 더 맞지 않습니다.
-                if (bar.Walked != null && Route.Distance(bar.Walked[0], at) > 1) bar.ClearWalked();
+                if (bar.Walked != null && Route.Distance(bar.Walked[0], at) > 1) bar.OutdateWalked();
 
                 List<Vector3D> points = bar.Walked;
                 if (points == null)
@@ -222,6 +236,8 @@ namespace VIZCore3DX.NET.AvatarPath2
             if (bar.StartPosture != null) item.Add(new XAttribute("startPosture", bar.StartPosture));
             if (bar.Posture != null) item.Add(new XAttribute("posture", bar.Posture));
             item.Add(bar.Points.Select(p => new XElement("point", ToText(p))));
+            if (bar.NeedsTrace) item.Add(new XAttribute("needsTrace", true));
+            if (bar.Walked != null) item.Add(new XAttribute("climb", bar.TracedClimb), new XAttribute("slope", bar.TracedSlope));
             if (bar.Walked != null) item.Add(bar.Walked.Select(p => new XElement("walked", ToText(p))));
             item.Add(bar.Blocked.Select(p => new XElement("blocked", ToText(p))));
             return item;
@@ -239,7 +255,10 @@ namespace VIZCore3DX.NET.AvatarPath2
                 Posture = (string)item.Attribute("posture"),
                 Points = item.Elements("point").Select(e => ToPoint(e.Value)).ToList(),
                 Walked = walked.Count >= 2 ? walked : null,
-                Blocked = item.Elements("blocked").Select(e => ToPoint(e.Value)).ToList()
+                Blocked = item.Elements("blocked").Select(e => ToPoint(e.Value)).ToList(),
+                NeedsTrace = (string)item.Attribute("needsTrace") == "true",
+                TracedClimb = item.Attribute("climb") != null ? ToNumber(item, "climb") : 0,
+                TracedSlope = item.Attribute("slope") != null ? ToNumber(item, "slope") : 0
             };
         }
 

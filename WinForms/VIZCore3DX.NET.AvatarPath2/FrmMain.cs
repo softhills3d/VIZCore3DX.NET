@@ -236,6 +236,9 @@ namespace VIZCore3DX.NET.AvatarPath2
 
             timeline.SelectedRow.Name = txtName.Text;
             vizcore3dx.Avatar.SetName(timeline.SelectedRow.AvatarId, txtName.Text);
+            ShowTitles();
+            ShowTrace();
+            ShowTime();
             timeline.Invalidate();
         }
 
@@ -249,12 +252,6 @@ namespace VIZCore3DX.NET.AvatarPath2
             timeline.SelectedRow.Color = dlgColor.Color;
             ShowSelection();
             timeline.Invalidate();
-        }
-
-        // 재생하는 동안 카메라가 고른 아바타를 따라갑니다.
-        private void chkFollow_CheckedChanged(object sender, EventArgs e)
-        {
-            if (vizcore3dx.Model.IsOpen()) ApplyFollow();
         }
 
         private void Avatar_OnAvatarPickingEvent(object sender, VIZCore3DX.NET.Event.EventManager.AvatarPickingEventArgs e)
@@ -423,11 +420,9 @@ namespace VIZCore3DX.NET.AvatarPath2
             UpdateButtons();
         }
 
-        private void chkShowPath_CheckedChanged(object sender, EventArgs e)
-        {
-            ShowPaths();
-        }
+        #endregion
 
+        #region 5. 충돌 반영
         // 고른 막대의 경로를 벽·턱을 따라 걷는 자리로 바꿉니다. 경유점은 그대로 남아 있어 언제든 다시 계산할 수 있습니다.
         private async void btnTrace_Click(object sender, EventArgs e)
         {
@@ -443,17 +438,46 @@ namespace VIZCore3DX.NET.AvatarPath2
             await TraceBars(_rows.SelectMany(r => r.Bars).ToList());
         }
 
-        // 충돌 반영을 풀고 경유점을 곧게 이은 길로 돌립니다.
+        // 고른 막대의 충돌 반영을 풀고 경유점을 곧게 이은 길로 돌립니다.
         private void btnClearTrace_Click(object sender, EventArgs e)
         {
             if (!IsModelOpened() || !HasMoveBar()) return;
 
             timeline.SelectedBar.ClearWalked();
             ApplyEdit();
+            SetStatus("고른 막대의 충돌 반영을 풀었습니다.");
+        }
+
+        private void btnClearTraceAll_Click(object sender, EventArgs e)
+        {
+            if (!IsModelOpened()) return;
+
+            foreach (TimelineBar bar in _rows.SelectMany(r => r.Bars)) bar.ClearWalked();
+            ApplyEdit();
+            SetStatus("모든 막대의 충돌 반영을 풀었습니다.");
+        }
+
+        // 기준을 바꿔도 이미 반영한 막대는 그대로입니다. 다시 반영해야 한다는 것을 알려 줍니다.
+        private void numRule_ValueChanged(object sender, EventArgs e)
+        {
+            ShowTrace();
         }
         #endregion
 
-        #region 5. 재생
+        #region 6. 전체 설정
+        private void chkShowPath_CheckedChanged(object sender, EventArgs e)
+        {
+            ShowPaths();
+        }
+
+        // 재생하는 동안 카메라가 고른 아바타를 따라갑니다.
+        private void chkFollow_CheckedChanged(object sender, EventArgs e)
+        {
+            if (vizcore3dx.Model.IsOpen()) ApplyFollow();
+        }
+        #endregion
+
+        #region 7. 재생
         private void btnPlay_Click(object sender, EventArgs e)
         {
             if (!IsModelOpened()) return;
@@ -477,7 +501,8 @@ namespace VIZCore3DX.NET.AvatarPath2
             tmrPlay.Start();
             ApplyFollow();
             UpdateButtons();
-            SetStatus("재생 중입니다.");
+            int old = _rows.Sum(r => r.Bars.Count(b => b.NeedsTrace));
+            SetStatus(old == 0 ? "재생 중입니다." : string.Format("재생 중입니다. 막대 {0} 개는 충돌을 다시 반영해야 합니다.", old));
         }
 
         private void btnRewind_Click(object sender, EventArgs e)
@@ -620,8 +645,9 @@ namespace VIZCore3DX.NET.AvatarPath2
             chkPick.Enabled = btnAddHere.Enabled = move;
             btnRemovePoint.Enabled = points && lstPoints.SelectedIndex >= 0;
             btnClearPoints.Enabled = btnTrace.Enabled = points;
-            btnClearTrace.Enabled = move && timeline.SelectedBar.Walked != null;
+            btnClearTrace.Enabled = move && IsTraced(timeline.SelectedBar);
             btnTraceAll.Enabled = model && _rows.Any(r => r.Bars.Any(b => b.Route != null));
+            btnClearTraceAll.Enabled = model && _rows.Any(r => r.Bars.Any(IsTraced));
 
             btnPlay.Enabled = btnRewind.Enabled = model && _rows.Count > 0;
             btnPlay.Text = tmrPlay.Enabled ? "일시정지" : "재생";
@@ -783,7 +809,7 @@ namespace VIZCore3DX.NET.AvatarPath2
         private void OnPointsChanged()
         {
             TimelineBar bar = timeline.SelectedBar;
-            bar.ClearWalked();
+            bar.OutdateWalked();
             timeline.SelectedRow.Rebuild();
             if (chkAutoTime.Checked && bar.Route != null) FitDuration(timeline.SelectedRow, bar);
             ApplyEdit();
@@ -815,11 +841,25 @@ namespace VIZCore3DX.NET.AvatarPath2
             btnColor.BackColor = row != null ? row.Color : SystemColors.Control;
             _syncing = false;
 
+            ShowTitles();
             ShowBar();
             ShowPoints();
+            ShowTrace();
             ShowPaths();
             UpdateButtons();
             ShowTime();
+        }
+
+        // 상자 제목에 무엇을 바꾸는 상자인지 적습니다. (2번은 고른 아바타, 3·4번은 고른 막대)
+        private void ShowTitles()
+        {
+            TimelineRow row = timeline.SelectedRow;
+            TimelineBar bar = timeline.SelectedBar;
+            string name = row == null ? "" : row.Name.Replace("&", "&&");
+            string target = bar == null ? "막대를 고르세요" : string.Format("{0}의 {1}번째 막대", name, row.Bars.IndexOf(bar) + 1);
+            grpAvatar.Text = "2. 아바타 — " + (row == null ? "타임라인에서 줄을 고르세요" : "고른 아바타 : " + name);
+            grpBar.Text = string.Format("3. 고른 {0} — {1}", bar == null ? "막대" : bar.Kind == BarKind.Move ? "이동 막대" : "대기 막대", target);
+            grpPath.Text = "4. 경유점 — " + (bar != null && bar.Kind == BarKind.Stay ? "대기 막대에는 없음" : target);
         }
 
         // 고른 막대의 종류에 맞춰 자세 목록과 시각을 채웁니다.
@@ -827,7 +867,6 @@ namespace VIZCore3DX.NET.AvatarPath2
         {
             TimelineBar bar = timeline.SelectedBar;
             bool move = bar != null && bar.Kind == BarKind.Move;
-            grpBar.Text = bar == null ? "3. 막대" : move ? "3. 이동 막대" : "3. 대기 막대";
             lblPosture.Text = bar == null || move ? "이동 자세" : "대기 자세";
             _syncing = true;
             FillPostures(cmbStartPosture, "서기", PostureNames(false), move ? bar.StartPosture : null);
@@ -886,14 +925,50 @@ namespace VIZCore3DX.NET.AvatarPath2
             if (index < lstPoints.Items.Count) lstPoints.SelectedIndex = index;
             lstPoints.EndUpdate();
             _syncing = false;
-
-            lblTrace.Text = bar == null || bar.Walked == null ? ""
-                : bar.Blocked.Count == 0 ? "충돌 반영됨" : string.Format("충돌 반영됨 · 막힌 {0} 곳은 곧게 통과", bar.Blocked.Count);
         }
 
+        private static bool IsTraced(TimelineBar bar)
+        {
+            return bar.Walked != null || bar.NeedsTrace;
+        }
+
+        // 반영한 뒤 경로나 기준이 바뀌었는지. 기준이 적히지 않은 파일의 막대는 경로만 봅니다.
+        private bool IsOutdated(TimelineBar bar)
+        {
+            return bar.NeedsTrace || (bar.Walked != null && bar.TracedClimb + bar.TracedSlope > 0
+                && (bar.TracedClimb != (double)numClimb.Value || bar.TracedSlope != (double)numSlope.Value));
+        }
+
+        // 충돌 반영 상태를 고른 막대와 모든 막대로 나눠 보여 줍니다.
+        private void ShowTrace()
+        {
+            TimelineBar bar = timeline.SelectedBar;
+            bool old = bar != null && IsOutdated(bar);
+            lblTrace.ForeColor = old ? Color.Red : SystemColors.ControlText;
+            lblTrace.Text = "고른 막대 : " + (bar == null ? "-" : DescribeTrace(bar, old));
+
+            List<TimelineBar> moves = _rows.SelectMany(r => r.Bars).Where(b => b.Route != null).ToList();
+            int outdated = moves.Count(IsOutdated);
+            lblTraceAll.ForeColor = outdated > 0 ? Color.Red : SystemColors.ControlText;
+            lblTraceAll.Text = string.Format("모든 막대 : 이동 막대 {0}개 중 {1}개 반영됨{2}", moves.Count, moves.Count(b => b.Walked != null && !IsOutdated(b)),
+                outdated > 0 ? string.Format(" · {0}개 다시 필요", outdated) : "");
+        }
+
+        private static string DescribeTrace(TimelineBar bar, bool outdated)
+        {
+            if (bar.Kind == BarKind.Stay) return "대기 막대는 해당 없음";
+            if (bar.NeedsTrace) return "경로가 바뀜 · 다시 반영 필요";
+            if (outdated) return "계산 기준이 바뀜 · 다시 반영 필요";
+            if (bar.Walked == null) return "반영 안 함 (경유점을 곧게 이음)";
+            return bar.Blocked.Count == 0 ? "반영됨 · 막힌 곳 없음" : string.Format("반영됨 · 막힌 {0}곳은 곧게 통과", bar.Blocked.Count);
+        }
+
+        // 재생 위치를 숫자로 보여 주고, 막대를 추가하면 어디에 놓이는지 적습니다.
         private void ShowTime()
         {
             lblTime.Text = string.Format("{0:0.0} / {1:0.0}초", timeline.Time, timeline.End);
+            lblAddGroup.Text = timeline.SelectedRow == null ? "막대 추가 — 아바타 줄을 고르세요"
+                : string.Format("막대 추가 — {0}의 {1:0.0}초에", timeline.SelectedRow.Name.Replace("&", "&&"), timeline.Time);
         }
 
         // 모든 아바타의 경로를 그 색으로 그립니다. 고른 막대는 굵게, 고른 경유점과 막힌 곳에는 표식을 띄웁니다.
@@ -974,7 +1049,7 @@ namespace VIZCore3DX.NET.AvatarPath2
 
             if (placed)
             {
-                SetStatus("아바타를 놓았습니다. 줄의 빈 곳을 더블클릭하거나 [+ 이동]으로 막대를 추가하세요.");
+                SetStatus("아바타를 놓았습니다. 줄의 빈 곳을 더블클릭하거나 [+ 이동 막대]로 막대를 추가하세요.");
                 return;
             }
 
@@ -1130,6 +1205,9 @@ namespace VIZCore3DX.NET.AvatarPath2
 
             bar.Walked = walked;
             bar.Blocked = blocked;
+            bar.NeedsTrace = false;
+            bar.TracedClimb = (double)numClimb.Value;
+            bar.TracedSlope = (double)numSlope.Value;
             return true;
         }
 

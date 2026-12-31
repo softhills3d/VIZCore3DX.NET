@@ -287,7 +287,14 @@ namespace VIZCore3DX.NET.AvatarPath2
             string posture = bar.Posture != null ? " · " + bar.Posture : "";
             if (bar.Kind == BarKind.Stay) return "대기" + (bar.Posture != null ? posture : " · 서기");
             if (bar.Route == null) return "경로 없음";
-            return string.Format("{0:0.0} m/s{1} · {2:0.0} m{3}", bar.Speed / 1000, posture, bar.Route.Length / 1000, bar.Walked != null ? " · 충돌 반영" : "");
+            return string.Format("{0:0.0} m/s{1} · {2:0.0} m{3}", bar.Speed / 1000, posture, bar.Route.Length / 1000, DescribeTrace(bar));
+        }
+
+        private static string DescribeTrace(TimelineBar bar)
+        {
+            if (bar.NeedsTrace) return " · 충돌 다시 반영 필요";
+            if (bar.Walked == null) return "";
+            return bar.Blocked.Count == 0 ? " · 충돌 반영" : string.Format(" · 충돌 반영 (막힘 {0})", bar.Blocked.Count);
         }
 
         private void DrawRuler(Graphics g)
